@@ -4,13 +4,31 @@ import { env } from "./env.js";
 
 console.log("NodeJS Version: " + process.version);
 
+// Ping a monitoring URL (Healthchecks.io: "", "/start", "/fail").
+// Never throws; a failed ping must not affect the backup itself.
+const ping = async (suffix: string) => {
+  if (!env.HEALTHCHECK_URL) return;
+  try {
+    const res = await fetch(env.HEALTHCHECK_URL + suffix, {
+      method: "POST",
+      signal: AbortSignal.timeout(10000),
+    });
+    console.log(`Healthcheck ping${suffix || " /success"}: HTTP ${res.status}`);
+  } catch (error) {
+    console.error(`Healthcheck ping${suffix || " /success"} failed: `, error);
+  }
+}
+
 const tryBackup = async () => {
+  await ping("/start");
   try {
     await backup();
   } catch (error) {
     console.error("Error while running backup: ", error);
+    await ping("/fail");
     process.exit(1);
   }
+  await ping("");
 }
 
 if (env.RUN_ON_STARTUP || env.SINGLE_SHOT_MODE) {
