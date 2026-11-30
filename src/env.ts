@@ -47,6 +47,11 @@ export const env = envsafe({
     desc: 'Enables support for buckets with object lock by providing an MD5 hash with the backup file',
     default: false
   }),
+  HEALTHCHECK_URL: str({
+    desc: 'Optional ping URL (e.g. Healthchecks.io). Pinged on start, success and failure of each backup.',
+    default: '',
+    allowEmpty: true,
+  }),
   BACKUP_OPTIONS: str({
     desc: 'Any valid pg_dump option.',
     default: '',
